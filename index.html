@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Fristenrechner für Bescheide: Bis wann muss mein Widerspruch da sein?</title>
+<style>
+:root { --fg:#1b1b1b; --bg:#fff; --mut:#555; --acc:#0b5394; --warn:#8a4b00; --warnbg:#fff4e0; --line:#d8d8d8; --okbg:#eef5fc; }
+@media (prefers-color-scheme: dark) { :root { --fg:#eee; --bg:#141414; --mut:#aaa; --acc:#7fb2ea; --warn:#f0b35a; --warnbg:#2b2112; --line:#3a3a3a; --okbg:#16222f; } }
+* { box-sizing:border-box; }
+body { margin:0; font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--fg); background:var(--bg); }
+main { max-width:40rem; margin:0 auto; padding:1rem; }
+h1 { font-size:1.4rem; line-height:1.25; margin:.5rem 0 1rem; }
+h2 { font-size:1.1rem; margin:1.2rem 0 .4rem; }
+.warn { background:var(--warnbg); color:var(--fg); border-left:4px solid var(--warn); padding:.7rem .9rem; border-radius:4px; }
+fieldset { border:1px solid var(--line); border-radius:6px; margin:0 0 1rem; padding:.6rem .9rem .9rem; }
+legend { font-weight:600; padding:0 .3rem; }
+label.opt { display:flex; gap:.6rem; align-items:flex-start; padding:.45rem 0; cursor:pointer; }
+label.opt input { margin-top:.3rem; width:1.15rem; height:1.15rem; flex:none; }
+select, input[type=date] { font:inherit; width:100%; padding:.6rem; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); min-height:2.8rem; }
+.hilfe { color:var(--mut); font-size:.92rem; margin:.3rem 0 0; }
+button { font:inherit; font-weight:600; width:100%; padding:.8rem; border:0; border-radius:6px; background:var(--acc); color:#fff; min-height:3rem; cursor:pointer; }
+@media (prefers-color-scheme: dark) { button { color:#000; } }
+#ergebnis { margin-top:1.2rem; }
+.box { background:var(--okbg); border-radius:6px; padding:.8rem 1rem; margin:.6rem 0; }
+.gross { font-size:1.35rem; font-weight:700; }
+.fehler { color:#b00020; font-weight:600; }
+ul { padding-left:1.2rem; } li { margin:.25rem 0; }
+footer { max-width:40rem; margin:2rem auto 1rem; padding:1rem; border-top:1px solid var(--line); color:var(--mut); font-size:.92rem; }
+a { color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+<h1>Bis wann muss mein Widerspruch beim Amt sein?</h1>
+<p class="warn"><strong>Prototyp im Test.</strong> Diese Seite ist neu und nicht anwaltlich geprüft. Offene Rechtsfragen sind bekannt und werden auf der Seite als unsicher markiert; im Zweifel gilt immer das frühere Datum bzw. der Bescheid der Behörde.</p>
+
+<p class="warn"><strong>Keine Rechtsberatung.</strong> Dieser Rechner gibt eine Orientierung, ohne Gewähr. Fristen verpassen kann Ihr Recht kosten. Handeln Sie im Zweifel <strong>früher</strong>, und lassen Sie sich beraten, zum Beispiel bei der Verbraucherzentrale, einem Sozialverband (VdK, SoVD), einem Lohnsteuerhilfeverein oder einer Rechtsanwältin.</p>
+
+<p class="hilfe">Alles wird nur in Ihrem Browser gerechnet. Nichts wird gespeichert oder verschickt.</p>
+
+<fieldset>
+<legend>1. Von wem ist der Bescheid?</legend>
+<label class="opt"><input type="radio" name="art" value="allgemein" checked> <span>Von einer Behörde allgemein, z. B. Stadt, Landkreis, Bürgeramt, Bauamt, Bundesamt</span></label>
+<label class="opt"><input type="radio" name="art" value="sozial"> <span>Vom Jobcenter, Sozialamt, Krankenkasse, Pflegekasse, Rentenversicherung, Agentur für Arbeit</span></label>
+<label class="opt"><input type="radio" name="art" value="finanz"> <span>Vom Finanzamt (Steuerbescheid). Auch die Familienkasse beim Kindergeld gehört hierher.</span></label>
+</fieldset>
+
+<fieldset>
+<legend>2. Wie haben Sie ihn bekommen?</legend>
+<label class="opt"><input type="radio" name="weg" value="post" checked> <span>Mit der Post, als normaler Brief</span></label>
+<label class="opt"><input type="radio" name="weg" value="abruf"> <span>Im Online-Postfach bzw. Portal, z. B. ELSTER oder jobcenter.digital</span></label>
+<label class="opt"><input type="radio" name="weg" value="elektronisch"> <span>Elektronisch zugeschickt, z. B. per E-Mail oder De-Mail</span></label>
+<label class="opt"><input type="radio" name="weg" value="persoenlich"> <span>Persönlich übergeben, z. B. am Schalter</span></label>
+<p class="hilfe">Ein gelber Umschlag mit aufgedrucktem Zustelldatum ist eine förmliche Zustellung. Die berechnet dieser Rechner nicht. Dann gilt das Datum auf dem Umschlag.</p>
+</fieldset>
+
+<fieldset>
+<legend id="datumLabel">3. Datum</legend>
+<input type="date" id="datum" min="2024-01-01" max="2030-12-31" aria-labelledby="datumLabel">
+<p class="hilfe" id="datumHilfe"></p>
+</fieldset>
+
+<fieldset>
+<legend>4. In welchem Bundesland sitzt die Behörde?</legend>
+<select id="land" aria-label="Bundesland der Behörde"></select>
+<p class="hilfe">Das Bundesland ist wichtig wegen der Feiertage. Es zählt der Sitz der Behörde, nicht Ihr Wohnort.</p>
+</fieldset>
+
+<fieldset>
+<legend>5. Steht am Ende eine Rechtsbehelfsbelehrung?</legend>
+<p class="hilfe">Gemeint ist ein Absatz wie „Gegen diesen Bescheid kann innerhalb eines Monats … Widerspruch/Einspruch eingelegt werden“.</p>
+<label class="opt"><input type="radio" name="belehrung" value="ja" checked> <span>Ja</span></label>
+<label class="opt"><input type="radio" name="belehrung" value="nein"> <span>Nein, sie fehlt ganz</span></label>
+<label class="opt"><input type="radio" name="belehrung" value="unklar"> <span>Weiß nicht</span></label>
+</fieldset>
+
+<button type="button" id="los">Frist berechnen</button>
+
+<div id="ergebnis" aria-live="polite"></div>
+
+<h2>Wenn die Frist schon vorbei ist</h2>
+<p>Geben Sie nicht gleich auf. Bei Sozialleistungen gibt es den Überprüfungsantrag (§ 44 SGB X). Wer die Frist ohne eigenes Verschulden versäumt hat, etwa wegen Krankheit, kann Wiedereinsetzung beantragen. Dafür gelten aber eigene, kurze Fristen. Lassen Sie sich dazu beraten.</p>
+
+<h2>Was der Rechner nicht abbildet</h2>
+<ul>
+<li>die förmliche Zustellung (gelber Umschlag) und Bescheide aus dem oder ins Ausland</li>
+<li>Bescheide an eine Anwältin, einen Anwalt oder eine Steuerberatung</li>
+<li>Fälle, in denen der Brief nachweislich später angekommen ist</li>
+<li>Feiertage, die nur in einzelnen Städten oder Gemeinden gelten. Dann rechnen wir mit dem früheren Datum.</li>
+</ul>
+<p class="hilfe">Rechtsgrundlagen: VwVfG, SGB X, AO, BGB, VwGO, SGG (Wortlaut auf gesetze-im-internet.de), geprüft am 27.11.2026. Feiertage sind für 2024 bis 2030 hinterlegt.</p>
+</main>
+
+<footer>
+<a href="/impressum/">Impressum &amp; Datenschutz</a> · Keine Cookies, kein Tracking, keine Datenübertragung.
+</footer>
+
+<script type="module">
+/* BEGIN frist.js */
+// Fristenrechner für Bescheide: Rechenlogik (ES-Modul, keine Abhängigkeiten).
+// Rechtsgrundlagen und offene Punkte: siehe RECHT.md im selben Ordner.
+// Alle Daten sind reine Kalendertage. Intern wird ein Date auf 12:00 UTC benutzt,
+// damit Zeitzonen und Sommerzeit nichts verschieben.
+
+export const JAHR_MIN = 2024;
+export const JAHR_MAX = 2030;
+export const STICHTAG_VIER_TAGE = '2025-01-01';
+
+export const LAENDER = {
+  BW: 'Baden-Württemberg', BY: 'Bayern', BE: 'Berlin', BB: 'Brandenburg',
+  HB: 'Bremen', HH: 'Hamburg', HE: 'Hessen', MV: 'Mecklenburg-Vorpommern',
+  NI: 'Niedersachsen', NW: 'Nordrhein-Westfalen', RP: 'Rheinland-Pfalz',
+  SL: 'Saarland', SN: 'Sachsen', ST: 'Sachsen-Anhalt', SH: 'Schleswig-Holstein',
+  TH: 'Thüringen',
+};
+
+export const ARTEN = {
+  allgemein: 'Behörde allgemein',
+  sozial: 'Jobcenter, Sozialbehörde, Krankenkasse, Rentenversicherung',
+  finanz: 'Finanzamt',
+};
+
+export const WEGE = {
+  post: 'Brief per Post',
+  persoenlich: 'persönlich übergeben',
+  elektronisch: 'elektronisch übermittelt (z. B. E-Mail)',
+  abruf: 'Online-Postfach / Portal zum Abruf (z. B. ELSTER, Jobcenter.digital)',
+};
+
+const WOCHENTAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+
+// ---------- Datumshilfen ----------
+
+export function parseISO(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+  if (!m) throw new Error('Ungültiges Datum: ' + s);
+  const y = +m[1], mo = +m[2], d = +m[3];
+  const dt = new Date(Date.UTC(y, mo - 1, d, 12));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) {
+    throw new Error('Ungültiges Datum: ' + s);
+  }
+  return dt;
+}
+
+export function iso(dt) {
+  const p = (n) => String(n).padStart(2, '0');
+  return dt.getUTCFullYear() + '-' + p(dt.getUTCMonth() + 1) + '-' + p(dt.getUTCDate());
+}
+
+export function deutsch(dt) {
+  const p = (n) => String(n).padStart(2, '0');
+  return WOCHENTAGE[dt.getUTCDay()] + ', ' + p(dt.getUTCDate()) + '.' + p(dt.getUTCMonth() + 1) + '.' + dt.getUTCFullYear();
+}
+
+function ymd(y, m, d) { return new Date(Date.UTC(y, m - 1, d, 12)); }
+
+export function plusTage(dt, n) {
+  const r = new Date(dt.getTime());
+  r.setUTCDate(r.getUTCDate() + n);
+  return r;
+}
+
+// § 188 Abs. 2 und 3 BGB: gleiche Tageszahl im Zielmonat, sonst Monatsletzter.
+export function plusMonate(dt, n) {
+  const y = dt.getUTCFullYear(), m = dt.getUTCMonth(), d = dt.getUTCDate();
+  const zielJahr = y + Math.floor((m + n) / 12);
+  const zielMonat = (m + n) % 12;
+  const letzter = new Date(Date.UTC(zielJahr, zielMonat + 1, 0, 12)).getUTCDate();
+  return new Date(Date.UTC(zielJahr, zielMonat, Math.min(d, letzter), 12));
+}
+
+// ---------- Feiertage ----------
+
+// Ostersonntag nach der anonymen gregorianischen Osterformel (Meeus/Jones/Butcher).
+export function ostersonntag(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const monat = Math.floor((h + l - 7 * m + 114) / 31);
+  const tag = ((h + l - 7 * m + 114) % 31) + 1;
+  return ymd(y, monat, tag);
+}
+
+// Mittwoch vor dem 23. November.
+function bussUndBettag(y) {
+  const d = ymd(y, 11, 22);
+  return plusTage(d, -((d.getUTCDay() - 3 + 7) % 7));
+}
+
+const ALLE = Object.keys(LAENDER);
+
+// Landesweite gesetzliche Feiertage. Liste nicht gegen die Landesgesetze geprüft (RECHT.md, Abschnitt 4).
+const REGELN = [
+  { name: 'Neujahr', tag: (y) => ymd(y, 1, 1), laender: ALLE },
+  { name: 'Heilige Drei Könige', tag: (y) => ymd(y, 1, 6), laender: ['BW', 'BY', 'ST'] },
+  { name: 'Internationaler Frauentag', tag: (y) => ymd(y, 3, 8), laender: ['BE'] },
+  { name: 'Internationaler Frauentag', tag: (y) => ymd(y, 3, 8), laender: ['MV'], ab: 2023 },
+  { name: 'Karfreitag', tag: (y, o) => plusTage(o, -2), laender: ALLE },
+  { name: 'Ostermontag', tag: (y, o) => plusTage(o, 1), laender: ALLE },
+  { name: 'Tag der Arbeit', tag: (y) => ymd(y, 5, 1), laender: ALLE },
+  { name: '80. Jahrestag der Befreiung (einmalig)', tag: (y) => ymd(y, 5, 8), laender: ['BE'], nur: [2025] },
+  { name: 'Christi Himmelfahrt', tag: (y, o) => plusTage(o, 39), laender: ALLE },
+  { name: 'Pfingstmontag', tag: (y, o) => plusTage(o, 50), laender: ALLE },
+  { name: 'Fronleichnam', tag: (y, o) => plusTage(o, 60), laender: ['BW', 'BY', 'HE', 'NW', 'RP', 'SL'] },
+  { name: 'Mariä Himmelfahrt', tag: (y) => ymd(y, 8, 15), laender: ['SL'] },
+  { name: 'Weltkindertag', tag: (y) => ymd(y, 9, 20), laender: ['TH'] },
+  { name: 'Tag der Deutschen Einheit', tag: (y) => ymd(y, 10, 3), laender: ALLE },
+  { name: 'Reformationstag', tag: (y) => ymd(y, 10, 31), laender: ['BB', 'HB', 'HH', 'MV', 'NI', 'SN', 'ST', 'SH', 'TH'] },
+  { name: 'Allerheiligen', tag: (y) => ymd(y, 11, 1), laender: ['BW', 'BY', 'NW', 'RP', 'SL'] },
+  { name: 'Buß- und Bettag', tag: (y) => bussUndBettag(y), laender: ['SN'] },
+  { name: '1. Weihnachtstag', tag: (y) => ymd(y, 12, 25), laender: ALLE },
+  { name: '2. Weihnachtstag', tag: (y) => ymd(y, 12, 26), laender: ALLE },
+];
+
+// Nur in Teilen des Landes Feiertag: Der Rechner verschiebt hier NICHT (vorsichtig), gibt aber einen Hinweis.
+const TEIL_REGELN = [
+  { name: 'Fronleichnam (nur in einzelnen Gemeinden)', tag: (y, o) => plusTage(o, 60), laender: ['SN', 'TH'] },
+  { name: 'Mariä Himmelfahrt (nur in Gemeinden mit überwiegend katholischer Bevölkerung)', tag: (y) => ymd(y, 8, 15), laender: ['BY'] },
+  { name: 'Augsburger Friedensfest (nur Stadt Augsburg)', tag: (y) => ymd(y, 8, 8), laender: ['BY'] },
+];
+
+function sammle(regeln, y, land) {
+  if (!LAENDER[land]) throw new Error('Unbekanntes Bundesland: ' + land);
+  const o = ostersonntag(y);
+  const map = new Map();
+  for (const r of regeln) {
+    if (!r.laender.includes(land)) continue;
+    if (r.ab && y < r.ab) continue;
+    if (r.nur && !r.nur.includes(y)) continue;
+    map.set(iso(r.tag(y, o)), r.name);
+  }
+  return map;
+}
+
+// Map ISO-Datum -> Name, landesweite Feiertage.
+export function feiertage(y, land) { return sammle(REGELN, y, land); }
+export function teilFeiertage(y, land) { return sammle(TEIL_REGELN, y, land); }
+
+export function feiertagName(dt, land) { return feiertage(dt.getUTCFullYear(), land).get(iso(dt)) || null; }
+export function teilFeiertagName(dt, land) { return teilFeiertage(dt.getUTCFullYear(), land).get(iso(dt)) || null; }
+
+export function istWerktag(dt, land) {
+  const w = dt.getUTCDay();
+  return w !== 0 && w !== 6 && !feiertagName(dt, land);
+}
+
+function grund(dt, land) {
+  const w = dt.getUTCDay();
+  if (w === 6) return 'ein Samstag';
+  if (w === 0) return 'ein Sonntag';
+  const f = feiertagName(dt, land);
+  return f ? 'ein Feiertag (' + f + ')' : null;
+}
+
+// Nächster Werktag ab einschließlich dt. Liefert {datum, uebersprungen:[Texte]}.
+export function naechsterWerktag(dt, land) {
+  let d = dt;
+  const uebersprungen = [];
+  while (!istWerktag(d, land)) {
+    uebersprungen.push(deutsch(d) + ' ist ' + grund(d, land));
+    d = plusTage(d, 1);
+  }
+  return { datum: d, uebersprungen };
+}
+
+// ---------- Hauptberechnung ----------
+
+const NORM = {
+  allgemein: {
+    post: '§ 41 Abs. 2 Satz 1 VwVfG', elektronisch: '§ 41 Abs. 2 Satz 2 VwVfG', abruf: '§ 41 Abs. 2a Satz 3 VwVfG',
+    persoenlich: '§ 41 Abs. 1 VwVfG', berechnung: '§ 31 Abs. 1 VwVfG i. V. m. §§ 187 Abs. 1, 188 Abs. 2 und 3 BGB',
+    wochenende: '§ 31 Abs. 3 VwVfG, § 193 BGB', monat: '§ 70 Abs. 1 VwGO', jahr: '§ 58 Abs. 2 VwGO (i. V. m. § 70 Abs. 2 VwGO)',
+    rechtsbehelf: 'Widerspruch',
+  },
+  sozial: {
+    post: '§ 37 Abs. 2 Satz 1 SGB X', elektronisch: '§ 37 Abs. 2 Satz 2 SGB X', abruf: '§ 37 Abs. 2a Satz 4 SGB X',
+    persoenlich: '§ 37 Abs. 1 SGB X', berechnung: '§ 26 Abs. 1 SGB X i. V. m. §§ 187 Abs. 1, 188 Abs. 2 und 3 BGB',
+    wochenende: '§ 26 Abs. 3 SGB X, § 193 BGB', monat: '§ 84 Abs. 1 SGG', jahr: '§ 66 Abs. 2 SGG (i. V. m. § 84 Abs. 2 SGG)',
+    rechtsbehelf: 'Widerspruch',
+  },
+  finanz: {
+    post: '§ 122 Abs. 2 Nr. 1 AO', elektronisch: '§ 122 Abs. 2a AO', abruf: '§ 122a Abs. 4 AO',
+    persoenlich: '§ 122 Abs. 1 AO', berechnung: '§ 108 Abs. 1 AO i. V. m. §§ 187 Abs. 1, 188 Abs. 2 und 3 BGB',
+    wochenende: '§ 108 Abs. 3 AO', monat: '§ 355 Abs. 1 Satz 1 AO', jahr: '§ 356 Abs. 2 AO',
+    rechtsbehelf: 'Einspruch',
+  },
+};
+
+/**
+ * @param {object} e
+ * @param {'allgemein'|'sozial'|'finanz'} e.art
+ * @param {string} e.datum  ISO-Datum: Absendung / Übergabe / Abruf (VwVfG-Portal) / Bereitstellung bzw. Benachrichtigung
+ * @param {'post'|'persoenlich'|'elektronisch'|'abruf'} e.weg
+ * @param {string} e.land   Kürzel des Bundeslands der Behörde
+ * @param {'ja'|'nein'|'unklar'} e.belehrung
+ */
+export function berechne(e) {
+  const n = NORM[e.art];
+  if (!n) throw new Error('Unbekannte Art des Bescheids: ' + e.art);
+  if (!WEGE[e.weg]) throw new Error('Unbekannter Zustellweg: ' + e.weg);
+  if (!LAENDER[e.land]) throw new Error('Unbekanntes Bundesland: ' + e.land);
+  if (!['ja', 'nein', 'unklar'].includes(e.belehrung)) throw new Error('Angabe zur Belehrung fehlt');
+  const start = parseISO(e.datum);
+  const y = start.getUTCFullYear();
+  if (y < JAHR_MIN || y > JAHR_MAX) {
+    throw new Error('Der Rechner ist nur für Daten von ' + JAHR_MIN + ' bis ' + JAHR_MAX + ' geprüft.');
+  }
+
+  const hinweise = [];
+  const bg = [];   // Begründung Bekanntgabe
+  const fr = [];   // Begründung Frist
+
+  // 1. Bekanntgabe
+  let bekanntgabe;
+  let fiktion = false;
+  const alt = iso(start) < STICHTAG_VIER_TAGE;
+  const tage = alt ? 3 : 4;
+  if (e.weg === 'persoenlich') {
+    bekanntgabe = start;
+    bg.push('Der Bescheid wurde Ihnen am ' + deutsch(start) + ' persönlich übergeben. Er gilt an diesem Tag als bekannt gegeben (' + n.persoenlich + ').');
+  } else if (e.weg === 'abruf' && e.art === 'allgemein') {
+    bekanntgabe = plusTage(start, 1);
+    bg.push('Sie haben den Bescheid am ' + deutsch(start) + ' im Portal abgerufen. Er gilt am Tag danach als bekannt gegeben, also am ' + deutsch(bekanntgabe) + ' (' + n.abruf + ').');
+    hinweise.push('Haben Sie den Bescheid nicht innerhalb von 10 Tagen nach der Benachrichtigung abgerufen, ist er nach § 41 Abs. 2a VwVfG nicht bekannt gegeben. Dann gilt diese Rechnung nicht.');
+  } else {
+    fiktion = true;
+    bekanntgabe = plusTage(start, tage);
+    const was = e.weg === 'post' ? 'zur Post gegeben' : e.weg === 'elektronisch' ? 'elektronisch abgeschickt' : (e.art === 'sozial' ? 'im Portal bereitgestellt (Benachrichtigung abgeschickt)' : 'zum Abruf bereitgestellt');
+    bg.push('Der Bescheid wurde am ' + deutsch(start) + ' ' + was + '. Er gilt am ' + (tage === 4 ? 'vierten' : 'dritten') + ' Tag danach als bekannt gegeben, also am ' + deutsch(bekanntgabe) + ' (' + n[e.weg] + ').');
+    if (alt) {
+      if (e.art === 'finanz') {
+        bg.push('Weil er vor dem 01.01.2025 abgeschickt wurde, gilt noch die alte Drei-Tage-Regel (Art. 97 § 1 Abs. 15 EGAO).');
+      } else {
+        bg.push('Weil er vor dem 01.01.2025 abgeschickt wurde, rechnen wir mit der alten Drei-Tage-Regel. Für diese Behörden gibt es keine ausdrückliche Übergangsregel. Drei Tage sind das frühere, also sichere Ergebnis.');
+        if (iso(start) >= '2024-12-28') hinweise.push('Absendung kurz vor dem 01.01.2025: Ob drei oder vier Tage gelten, ist rechtlich nicht sicher geklärt. Wir rechnen mit dem früheren Datum.');
+      }
+    }
+    bg.push('Das gilt auch, wenn der Brief früher bei Ihnen war. Kam er nachweislich später an, zählt der spätere Tag. Darauf sollten Sie sich aber nicht verlassen.');
+  }
+
+  // 2. Verschiebt sich die Bekanntgabe selbst? (RECHT.md, Abschnitt 5)
+  let bekanntgabeAlt = null;
+  if (fiktion) {
+    const g = grund(bekanntgabe, e.land);
+    if (g) {
+      if (e.art === 'sozial') {
+        bg.push('Dieser Tag ist ' + g + '. Das ändert nichts: Nach dem Bundessozialgericht verschiebt sich die Bekanntgabe nicht (BSG, 06.05.2010, B 14 AS 12/09 R).');
+      } else {
+        const nw = naechsterWerktag(bekanntgabe, e.land).datum;
+        bekanntgabeAlt = nw;
+        if (e.art === 'finanz') {
+          bg.push('Dieser Tag ist ' + g + '. Nach der Rechtsprechung des Bundesfinanzhofs verschiebt sich die Bekanntgabe dann auf den nächsten Werktag, den ' + deutsch(nw) + ' (§ 108 Abs. 3 AO). Wir rechnen trotzdem zuerst mit dem früheren Tag, das ist sicherer.');
+        } else {
+          bg.push('Dieser Tag ist ' + g + '. Ob sich die Bekanntgabe dann auf den ' + deutsch(nw) + ' verschiebt, ist für diese Behörden nicht geklärt. Wir rechnen mit dem früheren Tag.');
+        }
+      }
+    }
+  }
+
+  // 3. Fristende
+  const monate = e.belehrung === 'nein' ? 12 : 1;
+  const fristNorm = monate === 12 ? n.jahr : n.monat;
+  if (e.belehrung === 'nein') {
+    fr.push('Ohne richtige Rechtsbehelfsbelehrung haben Sie ein Jahr Zeit statt eines Monats (' + n.jahr + ').');
+    hinweise.push('Ob die Belehrung fehlt oder falsch ist, lässt sich ohne Beratung oft nicht sicher sagen. Rechnen Sie im Zweifel mit einem Monat.');
+  } else {
+    fr.push('Die Frist für den ' + n.rechtsbehelf + ' beträgt einen Monat ab Bekanntgabe (' + n.monat + ').');
+    if (e.belehrung === 'unklar') hinweise.push('Sie wissen nicht, ob eine Rechtsbehelfsbelehrung dabei ist. Wir rechnen sicherheitshalber mit einem Monat.');
+  }
+
+  function ende(von) {
+    const roh = plusMonate(von, monate);
+    const nw = naechsterWerktag(roh, e.land);
+    return { roh, datum: nw.datum, uebersprungen: nw.uebersprungen };
+  }
+
+  const haupt = ende(bekanntgabe);
+  fr.push('Der Tag der Bekanntgabe zählt nicht mit. Die Frist endet am Tag mit derselben Zahl ' + (monate === 12 ? 'im nächsten Jahr' : 'im nächsten Monat') + '. Gibt es diesen Tag nicht, endet sie am Monatsletzten. Das ergibt den ' + deutsch(haupt.roh) + ' (' + n.berechnung + ').');
+  if (haupt.uebersprungen.length) {
+    fr.push(haupt.uebersprungen.join('; ') + '. Deshalb endet die Frist erst am nächsten Werktag, dem ' + deutsch(haupt.datum) + ' (' + n.wochenende + ').');
+  }
+  const teil = teilFeiertagName(haupt.datum, e.land);
+  if (teil) {
+    hinweise.push('Am ' + deutsch(haupt.datum) + ' ist in Teilen von ' + LAENDER[e.land] + ' Feiertag: ' + teil + '. Wir verschieben die Frist trotzdem nicht. Das frühere Datum ist sicherer.');
+  }
+
+  let fristendeAlt = null;
+  if (bekanntgabeAlt) {
+    const a = ende(bekanntgabeAlt);
+    if (iso(a.datum) !== iso(haupt.datum)) {
+      fristendeAlt = a.datum;
+      fr.push(e.art === 'finanz'
+        ? 'Folgt man dem Bundesfinanzhof, endet die Frist möglicherweise erst am ' + deutsch(a.datum) + '. Verlassen Sie sich nicht darauf.'
+        : 'Würde sich die Bekanntgabe verschieben, endete die Frist erst am ' + deutsch(a.datum) + '. Das ist ungeklärt, verlassen Sie sich nicht darauf.');
+    }
+  }
+
+  if (haupt.datum.getUTCFullYear() > JAHR_MAX) {
+    hinweise.push('Das Fristende liegt nach ' + JAHR_MAX + '. Die Feiertage dafür sind nicht geprüft.');
+  }
+  if (e.art === 'allgemein') hinweise.push('In manchen Bundesländern gibt es für viele Bescheide keinen Widerspruch mehr. Dann steht in der Belehrung, dass Sie innerhalb eines Monats Klage beim Verwaltungsgericht erheben können. Die Klagefrist beträgt dann nach § 74 VwGO ebenfalls einen Monat. Diese Vorschrift hat der Rechner nicht gesondert geprüft.');
+  hinweise.push('Die Feiertage richten sich nach dem Bundesland, in dem die Behörde sitzt, nicht nach Ihrem Wohnort.');
+
+  return {
+    bekanntgabe: iso(bekanntgabe),
+    bekanntgabeAlternativ: bekanntgabeAlt ? iso(bekanntgabeAlt) : null,
+    fristende: iso(haupt.datum),
+    fristendeAlternativ: fristendeAlt ? iso(fristendeAlt) : null,
+    fristMonate: monate,
+    fristNorm,
+    rechtsbehelf: n.rechtsbehelf,
+    begruendungBekanntgabe: bg,
+    begruendungFrist: fr,
+    hinweise,
+  };
+}
+/* END frist.js */
+
+// ---------- Oberfläche ----------
+const $ = (id) => document.getElementById(id);
+const wert = (name) => document.querySelector('input[name="' + name + '"]:checked').value;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const land = $('land');
+land.appendChild(new Option('Bitte wählen …', ''));
+for (const [k, v] of Object.entries(LAENDER)) land.appendChild(new Option(v, k));
+
+function datumText() {
+  const art = wert('art'), weg = wert('weg');
+  let l, h;
+  if (weg === 'post') { l = '3. Wann wurde der Brief abgeschickt?'; h = 'Steht im Bescheid ein Vermerk wie „zur Post gegeben am“, nehmen Sie dieses Datum. Sonst nehmen Sie das Datum oben auf dem Bescheid. Das ist meist gleich früh oder früher, also sicher.'; }
+  else if (weg === 'persoenlich') { l = '3. An welchem Tag wurde er Ihnen übergeben?'; h = ''; }
+  else if (weg === 'elektronisch') { l = '3. Wann wurde er abgeschickt?'; h = 'Datum der E-Mail bzw. Nachricht.'; }
+  else if (art === 'allgemein') { l = '3. An welchem Tag haben Sie ihn im Portal abgerufen?'; h = 'Gemeint ist der Tag, an dem Sie ihn geöffnet bzw. heruntergeladen haben.'; }
+  else if (art === 'sozial') { l = '3. Wann kam die Benachrichtigung, dass der Bescheid bereitliegt?'; h = 'Datum der E-Mail oder SMS mit dem Hinweis auf den neuen Bescheid.'; }
+  else { l = '3. Wann wurde er in ELSTER bereitgestellt?'; h = 'Datum der Benachrichtigung bzw. der Bereitstellung im Postfach.'; }
+  $('datumLabel').textContent = l;
+  $('datumHilfe').textContent = h;
+}
+document.querySelectorAll('input[name="art"], input[name="weg"]').forEach((el) => el.addEventListener('change', datumText));
+datumText();
+
+$('los').addEventListener('click', () => {
+  const out = $('ergebnis');
+  if (!$('datum').value) { out.innerHTML = '<p class="fehler">Bitte ein Datum eingeben.</p>'; return; }
+  if (!land.value) { out.innerHTML = '<p class="fehler">Bitte das Bundesland der Behörde wählen.</p>'; return; }
+  let r;
+  try {
+    r = berechne({ art: wert('art'), weg: wert('weg'), datum: $('datum').value, land: land.value, belehrung: wert('belehrung') });
+  } catch (err) { out.innerHTML = '<p class="fehler">' + esc(err.message) + '</p>'; return; }
+  const d = (s) => deutsch(parseISO(s));
+  const heute = new Date(); const heuteIso = iso(new Date(Date.UTC(heute.getFullYear(), heute.getMonth(), heute.getDate(), 12)));
+  let h = '';
+  h += '<div class="box"><div>Ihr ' + esc(r.rechtsbehelf) + ' muss spätestens am</div><div class="gross">' + esc(d(r.fristende)) + '</div><div>bei der Behörde <strong>eingegangen</strong> sein. Abschicken reicht nicht.</div></div>';
+  if (r.fristende < heuteIso) h += '<p class="fehler">Dieses Datum liegt in der Vergangenheit. Lesen Sie unten „Wenn die Frist schon vorbei ist“.</p>';
+  if (r.fristendeAlternativ) h += '<p>Unter Umständen endet die Frist auch erst am ' + esc(d(r.fristendeAlternativ)) + '. Das ist nicht sicher. Richten Sie sich nach dem früheren Datum.</p>';
+  h += '<h2>Tag der Bekanntgabe: ' + esc(d(r.bekanntgabe)) + '</h2><ul>' + r.begruendungBekanntgabe.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+  h += '<h2>Fristende</h2><ul>' + r.begruendungFrist.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+  if (r.hinweise.length) h += '<h2>Bitte beachten</h2><ul>' + r.hinweise.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+  h += '<p class="warn">Tipp: Schicken Sie den ' + esc(r.rechtsbehelf) + ' einige Tage vorher ab. Ein kurzer Satz reicht für den Anfang, z. B. „Hiermit lege ich gegen den Bescheid vom … ' + esc(r.rechtsbehelf) + ' ein. Die Begründung reiche ich nach.“ Bewahren Sie einen Nachweis auf, etwa Fax-Sendebericht, Einschreiben oder Eingangsstempel.</p>';
+  out.innerHTML = h;
+  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+</script>
+</body>
+</html>
